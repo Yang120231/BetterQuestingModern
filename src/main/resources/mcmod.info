@@ -1,0 +1,11 @@
+{
+  "modListVersion": 2,
+  "modList": [{
+    "modid": "${modId}",
+    "name": "${modName}",
+    "description": "A map, tracker and visual editor for Better Questing GTNH.",
+    "version": "${modVersion}",
+    "mcversion": "${minecraftVersion}",
+    "dependencies": ["betterquesting"]
+  }]
+}

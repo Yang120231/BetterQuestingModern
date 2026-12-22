@@ -1,0 +1,15 @@
+plugins {
+    id 'com.gtnewhorizons.gtnhconvention'
+}
+
+version = '0.4.0'
+
+tasks.withType(Jar).configureEach {
+    from('LICENSE') {
+        into 'META-INF'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
