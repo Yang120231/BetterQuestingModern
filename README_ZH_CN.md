@@ -1,4 +1,5 @@
 <h1 align="center">Better Questing Modern</h1>
+<p align="center"><a href="https://github.com/Yang120231/BetterQuestingModern/releases/latest">下载正式版</a></p>
 <p align="center">在全屏地图中浏览、追踪和编辑任务，保留原有任务布局与玩家进度。</p>
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.7.10-548342?style=for-the-badge" alt="Minecraft 1.7.10">
@@ -74,11 +75,11 @@ BQM 编辑器读取并写回 Better Questing 的任务定义和章节定义，�
 .\gradlew.bat build
 ```
 
-正式文件为 `build/libs/BetterQuestingModern-0.4.0.jar`。
+正式文件为 `build/libs/BetterQuestingModern-1.0.0.jar`。
 
 ## 兼容性
 
-BQM 0.4.0 以 Better Questing 3.8.94-GTNH 的 API 和数据格式为基准，目标加载器为 Forge 10.13.4.1614。默认直接显示章节列表。只有客户端加载 BetterQuestingResearch 后，侧栏才会显示「任务手册」「科技总览」「研究中心」三个入口。
+BQM 1.0.0 以 Better Questing 3.8.94-GTNH 的 API 和数据格式为基准，目标加载器为 Forge 10.13.4.1614。默认直接显示章节列表。只有客户端加载 BetterQuestingResearch 后，侧栏才会显示「任务手册」「科技总览」「研究中心」三个入口。
 
 Better Questing 其他版本可能存在任务、奖励、章节或网络接口差异。使用其他版本前需要重新核对 API 和实际安装 JAR。
 

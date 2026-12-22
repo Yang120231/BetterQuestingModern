@@ -1,4 +1,5 @@
 <h1 align="center">Better Questing Modern</h1>
+<p align="center"><a href="https://github.com/Yang120231/BetterQuestingModern/releases/latest">Download</a></p>
 <p align="center">Explore, track and edit quests on a full-screen map while keeping your existing layout and progress.</p>
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.7.10-548342?style=for-the-badge" alt="Minecraft 1.7.10">
@@ -19,7 +20,7 @@ Better Questing Modern (BQM) is a Forge add-on for [Better Questing](https://git
 | Not Enough Items | 2.8.176-GTNH | Optional recipe and usage lookup |
 | BetterQuestingResearch | 0.1.0 | Optional research system |
 
-Place `BetterQuestingModern-0.4.0.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
+Place `BetterQuestingModern-1.0.0.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
 
 ## Using the quest book
 
@@ -51,7 +52,7 @@ The Gradle daemon uses JDK 25. The Minecraft client targets Java 8. You can buil
 .\gradlew.bat build
 ```
 
-The distributable file is `build/libs/BetterQuestingModern-0.4.0.jar`.
+The distributable file is `build/libs/BetterQuestingModern-1.0.0.jar`.
 
 ## License
 
