@@ -18,7 +18,6 @@ Better Questing Modern (BQM) is a Forge add-on for [Better Questing](https://git
 | Better Questing | 3.8.94-GTNH | Required quest system |
 | GTNHLib | 0.11.58 | Required library |
 | Not Enough Items | 2.8.176-GTNH | Optional recipe and usage lookup |
-| BetterQuestingResearch | 0.1.0 | Optional research system |
 
 Place `BetterQuestingModern-1.0.0.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
 
@@ -30,7 +29,7 @@ Place `BetterQuestingModern-1.0.0.jar` in the client's `mods` folder. For multip
 - **Check recipes** by hovering over an item and pressing R for recipes or U for uses with NEI installed.
 - **Claim rewards** by chapter or across all chapters. For choice rewards, select one item per group and wait for server confirmation before claiming.
 
-The sidebar opens directly into the chapter list. The handbook, technology overview and research center shortcuts appear only when BetterQuestingResearch is loaded. Install that mod on both sides for research points, workstations and unlocks.
+BQM integrates with BetterQuestingResearch.
 
 ## Editing a quest line
 
@@ -46,7 +45,7 @@ Back up your world before editing. The editor writes quest and chapter definitio
 
 ## Building from source
 
-The Gradle daemon uses JDK 25. The Minecraft client targets Java 8. You can build BQM without BetterQuestingResearch.
+The Gradle daemon uses JDK 25. The Minecraft client targets Java 8.
 
 ```powershell
 .\gradlew.bat build

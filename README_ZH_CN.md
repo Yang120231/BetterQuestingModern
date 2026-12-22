@@ -16,7 +16,7 @@ Better Questing Modern 为 Better Questing 3.8.94-GTNH 提供现代化任务书�
 
 - 全屏任务画布，支持平移、鼠标指针中心缩放、缩放复位和章节自适应。
 - 章节导航栏，保存每个存档的章节选择、画布位置和缩放比例。
-- 任务节点状态、任务图标、进度条、任务名称、研究提示和跨章节依赖标识。
+- 任务节点状态、任务图标、进度条、任务名称和跨章节依赖标识。
 - 直线、折线和平滑曲线连线，连线颜色随任务状态变化。
 - 方形、圆形、菱形、六边形、圆角矩形和齿轮节点形状。
 - 任务卡随目标、奖励行数和描述调整高度。悬停左右箭头可查看前置和后续任务，移入列表点击任务即可切换。
@@ -29,14 +29,11 @@ Better Questing Modern 为 Better Questing 3.8.94-GTNH 提供现代化任务书�
 - 可视化依赖编辑，支持连接、解除依赖、切换连线可见性和循环依赖检查。
 - 文字、图片和装饰框。
 - 编辑备份、恢复、撤销、重做、版本冲突检测和多人编辑同步。
-- 研究中心可读取 `BetterQuestingResearch` 的研究注册表，显示研究分类、前置研究、研究点数余额和研究状态。
-- 研究页面与研究系统通过公开 API 连接，任务书界面不直接保存研究进度。
-- 研究提示接口，继续支持外部模组提供本地化研究名称和状态文本。
 - 简体中文和英文语言文件。
 
 ## 安装
 
-将 `BetterQuestingModern` 的正式 JAR 放入客户端的 mods 目录。启用研究台、研究点数和科技解锁时，客户端与服务端都要安装 `BetterQuestingResearch`。
+将 `BetterQuestingModern` 的正式 JAR 放入客户端的 mods 目录。
 
 运行环境需要以下组件。
 
@@ -44,7 +41,6 @@ Better Questing Modern 为 Better Questing 3.8.94-GTNH 提供现代化任务书�
 - Forge 10.13.4.1614
 - Better Questing 3.8.94-GTNH
 - GTNHLib 0.11.58
-- BetterQuestingResearch 0.1.0 用于可选的研究系统
 - Not Enough Items 2.8.176-GTNH 为可选依赖
 
 BQM 使用 Better Questing 的原有任务数据和存档。首次进入已有存档时会直接读取当前任务库，视觉属性目录会在首次编辑或保存时创建。
@@ -65,11 +61,9 @@ BQM 编辑器读取并写回 Better Questing 的任务定义和章节定义，�
 
 编辑写入使用临时文件和原子替换。失败时会恢复内存中的任务定义，上一份任务书保存在当前存档的 betterquesting/modern/previous.dat。手动备份位于 backup.dat。
 
-研究数据和研究台系统由 `BetterQuestingResearch` 保存和处理。BetterQuestingModern 只读取其客户端状态并绘制研究中心页面。
-
 ## 构建
 
-在仓库根目录执行以下命令即可独立构建，无需下载研究模组。Gradle 守护进程使用 JDK 25，游戏客户端使用 Java 8。
+在仓库根目录执行以下命令即可独立构建。Gradle 守护进程使用 JDK 25，游戏客户端使用 Java 8。
 
 ```powershell
 .\gradlew.bat build
@@ -79,7 +73,9 @@ BQM 编辑器读取并写回 Better Questing 的任务定义和章节定义，�
 
 ## 兼容性
 
-BQM 1.0.0 以 Better Questing 3.8.94-GTNH 的 API 和数据格式为基准，目标加载器为 Forge 10.13.4.1614。默认直接显示章节列表。只有客户端加载 BetterQuestingResearch 后，侧栏才会显示「任务手册」「科技总览」「研究中心」三个入口。
+支持与 BetterQuestingResearch 联动。
+
+BQM 1.0.0 以 Better Questing 3.8.94-GTNH 的 API 和数据格式为基准，目标加载器为 Forge 10.13.4.1614。
 
 Better Questing 其他版本可能存在任务、奖励、章节或网络接口差异。使用其他版本前需要重新核对 API 和实际安装 JAR。
 
