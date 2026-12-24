@@ -18,15 +18,20 @@ import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import betterquesting.client.gui2.GuiQuestLines;
+import dev.bqm.Modern;
 import dev.bqm.edit.Operation;
 
 public final class ModernScreen extends GuiScreen {
 
+    private static final boolean PROFILE = Boolean.getBoolean("bqm.profile");
+    private int frames;
+    private long frameTime, worstFrame;
     private static final int RAIL = 20;
     private final Sidebar sidebar = new Sidebar(this);
     private double scaleX, scaleY;
     private Chapter plan;
-    private Research research;
+    private final Research research = new Research();
+    private boolean lab;
     private final GuiScreen previous;
     private final Widgets ui = new Widgets();
     final MapRenderer map = new MapRenderer();
@@ -72,7 +77,7 @@ public final class ModernScreen extends GuiScreen {
     @Override
     public void initGui() {
         Keyboard.enableRepeatEvents(true);
-        ClientProxy.invalidate();
+        ClientProxy.requestProgress();
         resetDrag();
         if (search != null) {
             search.init(width);
@@ -104,7 +109,7 @@ public final class ModernScreen extends GuiScreen {
     }
 
     boolean researching() {
-        return research != null;
+        return lab;
     }
 
     private Chapter currentMap() {
@@ -112,8 +117,12 @@ public final class ModernScreen extends GuiScreen {
     }
 
     private void fit() {
-        if (currentMap() != null) {
-            currentMap().fit(camera);
+        Chapter visible = currentMap();
+        if (visible != null) {
+            if (!editing && !overview()) {
+                research.updateMap(visible);
+            }
+            visible.fit(camera);
         }
     }
 
@@ -140,7 +149,7 @@ public final class ModernScreen extends GuiScreen {
         if (next == null) {
             chapter = null;
             plan = null;
-            research = null;
+            lab = false;
             opened = null;
             editor.clear();
         } else if (chapter == null || !next.id.equals(chapter.id)) {
@@ -177,7 +186,7 @@ public final class ModernScreen extends GuiScreen {
         }
         remember();
         plan = null;
-        research = null;
+        lab = false;
         chapter = next;
         Preferences.session.chapter = next.id;
         opened = focus = null;
@@ -212,7 +221,8 @@ public final class ModernScreen extends GuiScreen {
         if (chapter != null) {
             remember();
             plan = null;
-            research = new Research();
+            research.open();
+            lab = true;
             closePeek();
         }
     }
@@ -230,7 +240,7 @@ public final class ModernScreen extends GuiScreen {
         }
         if (chapter != null) {
             remember();
-            research = null;
+            lab = false;
             plan = Expedition.overview(model);
             focus = null;
             fit();
@@ -305,6 +315,7 @@ public final class ModernScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mx, int my, float tick) {
+        long start = PROFILE ? System.nanoTime() : 0;
         refresh();
         mx = Mouse.getX() * width / mc.displayWidth;
         my = height - 1 - Mouse.getY() * height / mc.displayHeight;
@@ -328,10 +339,21 @@ public final class ModernScreen extends GuiScreen {
                 center(ClientProxy.message, (width - w) / 2, height - 16, w, ui.theme.accent);
             }
             if (ui.tooltip != null && !ui.tooltip.isEmpty()) {
-                drawHoveringText(Arrays.asList(ui.tooltip.split("\n")), ui.tooltipX, ui.tooltipY, fontRendererObj);
+                drawHoveringText(Arrays.asList(ui.tooltip.split("\n")), mx, my, fontRendererObj);
             }
         } finally {
             Paint.end();
+        }
+        if (PROFILE) {
+            long elapsed = System.nanoTime() - start;
+            frameTime += elapsed;
+            worstFrame = Math.max(worstFrame, elapsed);
+            if (++frames == 120) {
+                Modern.LOG
+                    .info("Quest GUI CPU (120 frames) mean={} us max={} us", frameTime / 120000, worstFrame / 1000);
+                frames = 0;
+                frameTime = worstFrame = 0;
+            }
         }
     }
 
@@ -344,6 +366,9 @@ public final class ModernScreen extends GuiScreen {
         if (researching()) {
             research.draw(ui, this, left, width - RAIL);
         } else if (visible != null) {
+            if (!editing && !overview()) {
+                research.updateMap(visible);
+            }
             if (!overlay() && inside(mx, my)) {
                 hover = map.hit(visible, mx, my);
             }
@@ -360,14 +385,7 @@ public final class ModernScreen extends GuiScreen {
                 unclip();
             }
             if (hover != null && drag == Drag.NONE) {
-                ui.hovered = hover.icon;
-                ui.tooltip = hover.name + "\n" + tr(hover.state.name()) + "  " + hover.done + "/" + hover.count;
-                if (hover.cross) {
-                    ui.tooltip += "\n" + tr("cross");
-                }
-                if (!hover.hint.isEmpty()) {
-                    ui.tooltip += "\n" + tr("research", hover.hint);
-                }
+                hoverNode(hover);
             }
         } else {
             center(tr("empty"), left + 4, height / 2, width - left - 8, t.muted);
@@ -393,6 +411,21 @@ public final class ModernScreen extends GuiScreen {
             GL11.glPopMatrix();
             ui.button(width - 78, 6, 72, tr("done"), this::back);
             center(tr("dragHud"), 0, height - 14, width, t.text);
+        }
+    }
+
+    private void hoverNode(Node node) {
+        if (node.blueprint) {
+            Research.hoverBlueprint(ui, node.icon);
+            return;
+        }
+        ui.hovered = node.icon;
+        ui.tooltip = node.name + "\n" + tr(node.state.name()) + "  " + node.done + "/" + node.count;
+        if (node.cross) {
+            ui.tooltip += "\n" + tr("cross");
+        }
+        if (!node.hint.isEmpty()) {
+            ui.tooltip += "\n" + tr("research", node.hint);
         }
     }
 
@@ -645,7 +678,7 @@ public final class ModernScreen extends GuiScreen {
             editClick(x, y, button);
         } else if (button == 0 || button == 2) {
             drag = Drag.PAN;
-        } else if (pressed != null && !overview()) {
+        } else if (pressed != null && !overview() && !pressed.blueprint) {
             Tracker.toggle(pressed.id);
         }
     }
@@ -719,6 +752,8 @@ public final class ModernScreen extends GuiScreen {
                 if (pressed != null) {
                     select(model.chapters.get(pressed.id));
                 }
+            } else if (pressed != null && pressed.blueprint) {
+                Actions.recipe(pressed.icon, false);
             } else {
                 opened = focus = pressed == null ? null : pressed.id;
             }

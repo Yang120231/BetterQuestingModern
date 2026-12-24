@@ -15,7 +15,7 @@ final class Widgets {
     private final GuiButton face = new GuiButton(0, 0, 0, "");
     final List<Hit> hits = new ArrayList<>();
     Theme theme;
-    int mx, my, width, height, tooltipX, tooltipY;
+    int mx, my, width, height;
     String tooltip;
     ItemStack hovered;
 
@@ -32,8 +32,6 @@ final class Widgets {
     void start(int mx, int my, int width, int height) {
         this.mx = mx;
         this.my = my;
-        tooltipX = mx;
-        tooltipY = my;
         this.width = width;
         this.height = height;
         theme = Preferences.current.palette();
@@ -63,22 +61,6 @@ final class Widgets {
         chromePanel(x, y, w, h, theme);
         box(x + 1, y + 1, w - 2, h - 2, alpha(theme.panel, Preferences.current.panelOpacity));
         paper(x + 1, y + 1, w - 2, h - 2);
-    }
-
-    void placeTooltipOutside(int left, int top, int right) {
-        String[] lines = tooltip.split("\n");
-        int length = 0;
-        for (String line : lines) {
-            length = Math.max(length, MC.fontRenderer.getStringWidth(line));
-        }
-        // GuiScreen positions the first line 12 pixels right and 12 pixels above the anchor.
-        if (mx >= width / 2 && right + length + 14 <= width) {
-            tooltipX = right - 4;
-        } else if (mx < width / 2 && left >= length + 14) {
-            tooltipX = left - length - 20;
-        } else {
-            tooltipY = Math.max(17, top - lines.length * 10 + 3);
-        }
     }
 
     void icon(int x, int y, int w, int h, int symbol, int size, String tip, boolean active, Runnable action) {

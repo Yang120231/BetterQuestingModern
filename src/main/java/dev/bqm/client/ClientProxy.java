@@ -5,6 +5,7 @@ import static dev.bqm.client.Paint.*;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiInventory;
+import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.GuiOpenEvent;
@@ -33,6 +34,7 @@ public final class ClientProxy extends CommonProxy {
     static String message = "";
     static long until;
     private static boolean dirty = true;
+    private static boolean rebuild = true;
     private EntityPlayer viewer;
     private static long nextRead;
     private KeyBinding open;
@@ -42,6 +44,10 @@ public final class ClientProxy extends CommonProxy {
     public void init() {
         super.init();
         Preferences.load();
+        Research.registerHints();
+        if (MC.getResourceManager() instanceof IReloadableResourceManager resources) {
+            resources.registerReloadListener(manager -> invalidate());
+        }
         PacketTypeRegistry.INSTANCE.registerClientHandler(EDIT, EditClient::receive);
         open = new KeyBinding("bqm.open", Keyboard.KEY_GRAVE, "bqm.category");
         ClientRegistry.registerKeyBinding(open);
@@ -56,13 +62,19 @@ public final class ClientProxy extends CommonProxy {
         until = System.currentTimeMillis() + 3200;
     }
 
+    static void requestProgress() {
+        dirty = true;
+    }
+
     static void invalidate() {
         dirty = true;
+        rebuild = true;
     }
 
     @SubscribeEvent
     public void database(DatabaseEvent.Update event) {
-        invalidate();
+        dirty = true;
+        rebuild |= event.getType() != DatabaseEvent.DBType.QUEST;
     }
 
     @SubscribeEvent
@@ -90,25 +102,38 @@ public final class ClientProxy extends CommonProxy {
         Actions.tick();
         if (dirty && System.currentTimeMillis() >= nextRead
             && (MC.currentScreen instanceof ModernScreen || !Preferences.session.tracked.isEmpty())) {
-            reload(MC.currentScreen instanceof ModernScreen screen && screen.editing());
+            reload(MC.currentScreen instanceof ModernScreen screen && screen.editing(), rebuild ? null : model);
         }
     }
 
     static boolean reload(boolean editing) {
-        QuestModel snapshot = snapshot(editing);
+        return reload(editing, null);
+    }
+
+    private static boolean reload(boolean editing, QuestModel previous) {
+        dirty = false;
+        rebuild = false;
+        QuestModel snapshot = snapshot(editing, previous);
         if (snapshot == null) {
+            invalidate();
             nextRead = System.currentTimeMillis() + 4000;
             return false;
         }
         model = snapshot;
-        dirty = false;
         nextRead = System.currentTimeMillis() + 180;
         return true;
     }
 
-    static QuestModel snapshot(boolean editing) {
+    private static QuestModel snapshot(boolean editing, QuestModel previous) {
         try {
-            return new QuestAdapter().read(editing);
+            long start = System.nanoTime();
+            QuestModel result = new QuestAdapter().read(editing, previous);
+            if (Boolean.getBoolean("bqm.profile")) {
+                String mode = result == previous ? "unchanged" : "refresh";
+                Modern.LOG
+                    .info("Quest {} ({} quests) {} us", mode, result.nodes.size(), (System.nanoTime() - start) / 1000);
+            }
+            return result;
         } catch (RuntimeException | LinkageError ex) {
             Modern.LOG.error("Failed to refresh quest view", ex);
             notice("fallback");

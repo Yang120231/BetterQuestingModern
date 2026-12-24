@@ -1,20 +1,37 @@
 package dev.bqm.client;
 
+import net.minecraft.client.renderer.Tessellator;
+
 import dev.bqm.client.QuestModel.Node;
 
 final class Wire {
 
     final Node from, to;
     private final double[] x, y, nx, ny, distance;
-    private final double minX, maxX, minY, maxY;
+    private final boolean overview, hoverOnly;
+    final double minX, maxX, minY, maxY;
 
     Wire(Node from, Node to, Theme.Path style) {
+        this(from, to, style, false, null);
+    }
+
+    static Wire overview(Node from, Node to, int[] bends) {
+        return new Wire(from, to, Theme.Path.STRAIGHT, true, bends);
+    }
+
+    static Wire research(Node from, Node to, int[] bends) {
+        return new Wire(from, to, Theme.Path.STRAIGHT, false, bends);
+    }
+
+    private Wire(Node from, Node to, Theme.Path style, boolean overview, int[] bends) {
         this.from = from;
         this.to = to;
-        minX = Math.min(from.x, to.x);
-        minY = Math.min(from.y, to.y);
-        maxX = Math.max(from.x, to.x);
-        maxY = Math.max(from.y, to.y);
+        this.overview = overview;
+        hoverOnly = bends != null;
+        double left = Math.min(from.x, to.x);
+        double top = Math.min(from.y, to.y);
+        double right = Math.max(from.x, to.x);
+        double bottom = Math.max(from.y, to.y);
         double dx = to.x - from.x;
         double dy = to.y - from.y;
         boolean horizontal = Math.abs(dx) > Math.abs(dy);
@@ -22,9 +39,21 @@ final class Wire {
             style = Theme.Path.STRAIGHT;
         }
         int count = style == Theme.Path.STRAIGHT ? 2 : style == Theme.Path.ELBOW ? 4 : 21;
+        if (bends != null) {
+            count += bends.length / 2;
+        }
         x = new double[count];
         y = new double[count];
         for (int i = 0; i < count; i++) {
+            if (bends != null && i > 0 && i < count - 1) {
+                x[i] = bends[2 * i - 2];
+                y[i] = bends[2 * i - 1];
+                left = Math.min(left, x[i]);
+                top = Math.min(top, y[i]);
+                right = Math.max(right, x[i]);
+                bottom = Math.max(bottom, y[i]);
+                continue;
+            }
             double t = (double) i / (count - 1);
             double a = t;
             double b = t;
@@ -38,6 +67,10 @@ final class Wire {
             x[i] = from.x + dx * (horizontal ? a : b);
             y[i] = from.y + dy * (horizontal ? b : a);
         }
+        minX = left;
+        minY = top;
+        maxX = right;
+        maxY = bottom;
         nx = new double[count];
         ny = new double[count];
         distance = new double[count];
@@ -75,13 +108,23 @@ final class Wire {
         }
         double nx = (ay - by) * radius / length;
         double ny = (bx - ax) * radius / length;
-        Paint.beginDependency(color);
-        Paint.dependencyPair(ax, ay, nx, ny, start);
-        Paint.dependencyPair(bx, by, nx, ny, start + (float) (length / (2 * radius)));
-        Paint.endDependency();
+        Tessellator.instance.setColorRGBA_I(color, color >>> 24);
+        quad(ax, ay, nx, ny, start, bx, by, nx, ny, start + length / (2 * radius));
+    }
+
+    private static void quad(double ax, double ay, double anx, double any, double u, double bx, double by, double bnx,
+        double bny, double v) {
+        var batch = Tessellator.instance;
+        batch.addVertexWithUV(ax + anx, ay + any, 0, u, 0);
+        batch.addVertexWithUV(ax - anx, ay - any, 0, u, 1);
+        batch.addVertexWithUV(bx - bnx, by - bny, 0, v, 1);
+        batch.addVertexWithUV(bx + bnx, by + bny, 0, v, 0);
     }
 
     private static int wireColor(Theme theme, Node from, Node to, Node focus) {
+        if (from.blueprint || to.blueprint) {
+            return focus == from || focus == to ? theme.blueprintHover : theme.blueprint;
+        }
         if (focus == from) {
             return theme.outgoing;
         }
@@ -94,21 +137,46 @@ final class Wire {
         return to.state == QuestModel.State.LOCKED ? 0xe0cca3a3 : 0xffcca3a3;
     }
 
+    boolean visible(Node focus) {
+        if (!overview) {
+            return true;
+        }
+        return focus == null ? !hoverOnly : focus == from || focus == to;
+    }
+
     void draw(Camera cam, Theme theme, Node focus, double phase) {
-        if (cam.screenX(maxX) < cam.cx - cam.width / 2 || cam.screenX(minX) > cam.cx + cam.width / 2
-            || cam.screenY(maxY) < cam.cy - cam.height / 2
-            || cam.screenY(minY) > cam.cy + cam.height / 2) {
+        if (!visible(focus)) {
             return;
         }
         double r = radius(cam);
+        if (overview && focus == null && from.y != to.y) {
+            r *= .7;
+        }
+        // Opposite arrows follow opposite normals so both directions stay readable on hover.
+        double offset = overview && focus != null && from.parents.contains(to.id) ? r * 1.8 : 0;
         double start = focus == from || focus == to ? -phase : 0;
         double repeats = cam.zoom / (2 * r);
         // Draw through the centers. The opaque node backgrounds cover the ends of the strip.
-        Paint.beginDependency(wireColor(theme, from, to, focus));
-        for (int i = 0; i < x.length; i++) {
-            float u = (float) (start + distance[i] * repeats);
-            Paint.dependencyPair(cam.screenX(x[i]), cam.screenY(y[i]), nx[i] * r, ny[i] * r, u);
+        int color = wireColor(theme, from, to, focus);
+        Tessellator.instance.setColorRGBA_I(color, color >>> 24);
+        double ax = cam.screenX(x[0]) + offset * nx[0];
+        double ay = cam.screenY(y[0]) + offset * ny[0];
+        for (int i = 1; i < x.length; i++) {
+            double bx = cam.screenX(x[i]) + offset * nx[i];
+            double by = cam.screenY(y[i]) + offset * ny[i];
+            quad(
+                ax,
+                ay,
+                nx[i - 1] * r,
+                ny[i - 1] * r,
+                start + distance[i - 1] * repeats,
+                bx,
+                by,
+                nx[i] * r,
+                ny[i] * r,
+                start + distance[i] * repeats);
+            ax = bx;
+            ay = by;
         }
-        Paint.endDependency();
     }
 }

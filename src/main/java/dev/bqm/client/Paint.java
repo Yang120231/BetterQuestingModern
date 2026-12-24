@@ -7,6 +7,7 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
@@ -346,13 +347,6 @@ final class Paint {
         }
     }
 
-    static void fill(Shape shape, double x, double y, double w, double h, int color) {
-        if (w <= 0 || h <= 0) {
-            return;
-        }
-        sprite(shape.shapeTexture, 0, 0, 128, 128, 128, 128, x - w, y - h, w * 2, h * 2, color);
-    }
-
     static void shapeBackground(Shape shape, double x, double y, double w, double h, int color) {
         if (w <= 0 || h <= 0) {
             return;
@@ -367,24 +361,26 @@ final class Paint {
         sprite(shape.outlineTexture, 0, 0, 128, 128, 128, 128, x - w, y - h, w * 2, h * 2, color);
     }
 
-    static void beginDependency(int color) {
+    static void beginBatch(ResourceLocation texture) {
         glEnable(GL_TEXTURE_2D);
         glEnable(GL_BLEND);
         MC.getTextureManager()
-            .bindTexture(DEPENDENCY_TEXTURE);
-        tint(color);
-        glBegin(GL_QUAD_STRIP);
+            .bindTexture(texture);
+        Tessellator.instance.startDrawingQuads();
     }
 
-    static void dependencyPair(double x, double y, double nx, double ny, float u) {
-        glTexCoord2f(u, 0);
-        glVertex2d(x + nx, y + ny);
-        glTexCoord2f(u, 1);
-        glVertex2d(x - nx, y - ny);
-    }
-
-    static void endDependency() {
-        glEnd();
+    static void endBatch() {
+        Tessellator.instance.draw();
         tint(-1);
+    }
+
+    static void quad(double x, double y, double w, double h, int color, double u, double v, double right,
+        double bottom) {
+        var batch = Tessellator.instance;
+        batch.setColorRGBA_I(color, color >>> 24);
+        batch.addVertexWithUV(x - w, y - h, 0, u, v);
+        batch.addVertexWithUV(x + w, y - h, 0, right, v);
+        batch.addVertexWithUV(x + w, y + h, 0, right, bottom);
+        batch.addVertexWithUV(x - w, y + h, 0, u, bottom);
     }
 }

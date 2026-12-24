@@ -54,7 +54,7 @@ final class Preferences {
         UUID chapter;
         Map<UUID, Camera.Pose> views = new HashMap<>();
         Set<String> collapsedGroups = new LinkedHashSet<>(
-            Arrays.asList("resources", "industry", "network", "magic", "endgame"));
+            Arrays.asList("resources", "industry", "network", "magic", "endgame", "adventure"));
         Set<UUID> tracked = new LinkedHashSet<>();
         Map<UUID, String> research = new LinkedHashMap<>();
     }

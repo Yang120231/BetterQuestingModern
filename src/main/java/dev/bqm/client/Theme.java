@@ -7,6 +7,7 @@ final class Theme {
     final int locked = 0xff979592, available = 0xffdfdfdf, active = 0xff1cebea;
     final int pending = 0xffffc252, complete = 0xff57ff57, repeat = 0xffc594ff;
     final int incoming = 0xff10c8cd, outgoing = 0xffd1d015;
+    final int blueprint = 0xff5aabff, blueprintHover = 0xffb0e3ff;
     final Shape shape = Shape.ROUND;
     Path line = Path.STRAIGHT;
 

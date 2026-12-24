@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import com.google.gson.Gson;
@@ -15,7 +18,9 @@ import dev.bqm.Modern;
 /** Presentation of the Industrial Expedition book. All task actions still use the original BQ identifiers. */
 final class Expedition {
 
-    private static final Stage[] STAGES = loadStages();
+    private static final String TITLE = "量子时代 · 工业远征";
+    private static final Stage[] STAGES = load("expedition.json", Stage[].class, new Stage[0]);
+    private static final Overview OVERVIEW = load("chapter_overview.json", Overview.class, new Overview());
     private static final int[] MAIN = { 0, 3, 4, 7, 8, 11, 12, 15 };
     private static final int[] MAIN_X = { 84, 244, 378, 538, 672, 832, 966, 1148 };
     private static final int[] PLAN = { 0, 1, 4, 7, 10, 13, 14, 15 };
@@ -33,24 +38,49 @@ final class Expedition {
         Research.Topic[] topics;
     }
 
+    private static final class Overview {
+
+        Map<String, Position> chapters = Collections.emptyMap();
+        Map<String, String> aliases = Collections.emptyMap();
+        Map<UUID, Research.Placement[]> research = Collections.emptyMap();
+
+        String key(Node node) {
+            return aliases.getOrDefault(node.name, node.name);
+        }
+    }
+
+    private static final class Position {
+
+        int x, y;
+        boolean main;
+        // Additional links use the gaps between rows. Each pair is an intermediate (x, y) point.
+        Map<String, int[]> onHover = Collections.emptyMap();
+    }
+
     private final Node[] slots;
     private final int[] main;
     private final boolean overview;
+    private final double[] jointX = new double[ARMS.length];
+    private final int[] jointColor = new int[ARMS.length];
+    private int joints;
 
-    private static Stage[] loadStages() {
-        String path = "/assets/" + Modern.ID + "/expedition.json";
+    private static <T> T load(String file, Class<T> type, T fallback) {
+        String path = "/assets/" + Modern.ID + "/" + file;
         try (var stream = Expedition.class.getResourceAsStream(path)) {
             if (stream != null) {
-                return new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), Stage[].class);
+                T value = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), type);
+                if (value != null) {
+                    return value;
+                }
             }
         } catch (IOException | RuntimeException e) {
             Modern.LOG.warn("Cannot load Industrial Expedition layout", e);
         }
-        return new Stage[0];
+        return fallback;
     }
 
     static void arrange(String title, Chapter chapter, boolean editing) {
-        if (!"量子时代 · 工业远征".equals(title)) {
+        if (!TITLE.equals(title)) {
             return;
         }
         for (int i = 0; i < STAGES.length; i++) {
@@ -83,6 +113,10 @@ final class Expedition {
             }
             return;
         }
+    }
+
+    static Research.Placement[] research(Chapter chapter) {
+        return OVERVIEW.research.get(chapter.id);
     }
 
     // An edited, partial or re-wired chapter must render its authored geometry and visible dependencies.
@@ -118,7 +152,6 @@ final class Expedition {
         Chapter plan = new Chapter();
         plan.name = Paint.tr("overview");
         Node[] slots = new Node[16];
-        int columns = Math.max(1, (int) Math.ceil(Math.sqrt(book.chapters.size() * 2)));
         for (Chapter chapter : book.chapters.values()) {
             Node node = new Node();
             node.id = node.chapter = chapter.id;
@@ -151,22 +184,57 @@ final class Expedition {
                 slots[chapter.stage] = node;
                 node.sprite = 16 + chapter.stage;
             }
-            int index = plan.nodes.size();
-            place(node, index % columns * 102, index / columns * 86, 48, Shape.ROUND);
-            plan.include(node.x - 24, node.y - 24, 48, 48);
             plan.nodes.put(node.id, node);
         }
         if (plan.nodes.size() == slots.length && !Arrays.asList(slots)
             .contains(null)) {
             plan.route = new Expedition(slots, true);
         } else {
-            for (Node node : plan.nodes.values()) {
-                for (UUID id : node.parents) {
-                    plan.edges.add(new Wire(plan.nodes.get(id), node, Theme.Path.ELBOW));
+            arrangeOverview(plan, positions(book, plan));
+        }
+        return plan;
+    }
+
+    private static void arrangeOverview(Chapter plan, Map<UUID, Position> positions) {
+        int columns = Math.max(1, (int) Math.ceil(Math.sqrt(plan.nodes.size() * 2)));
+        int index = 0;
+        for (Node node : plan.nodes.values()) {
+            Position position = positions.get(node.id);
+            if (position != null) {
+                place(node, position.x, position.y, position.main ? 68 : 50, Shape.ROUND);
+            } else {
+                place(node, index % columns * 102, index / columns * 86, 48, Shape.ROUND);
+            }
+            plan.include(node.x - node.w / 2, node.y - node.h / 2, node.w, node.h);
+            index++;
+        }
+        // Layout data only controls presentation. BQ decides which directed links actually exist.
+        for (Node node : plan.nodes.values()) {
+            for (UUID id : node.parents) {
+                Node parent = plan.nodes.get(id);
+                Position source = positions.get(id);
+                if (source == null) {
+                    plan.edges.add(new Wire(parent, node, Theme.Path.ELBOW));
+                } else {
+                    plan.edges.add(Wire.overview(parent, node, source.onHover.get(OVERVIEW.key(node))));
                 }
             }
         }
-        return plan;
+    }
+
+    private static Map<UUID, Position> positions(QuestModel book, Chapter plan) {
+        if (!TITLE.equals(book.title) || plan.nodes.size() > OVERVIEW.chapters.size()) {
+            return Collections.emptyMap();
+        }
+        var positions = new HashMap<UUID, Position>();
+        for (Node node : plan.nodes.values()) {
+            Position position = OVERVIEW.chapters.get(OVERVIEW.key(node));
+            if (position == null || positions.containsValue(position)) {
+                return Collections.emptyMap();
+            }
+            positions.put(node.id, position);
+        }
+        return positions;
     }
 
     private Expedition(Node[] slots, boolean overview) {
@@ -216,6 +284,7 @@ final class Expedition {
     void draw(Camera camera, Theme theme, Node hover, double phase) {
         double y = camera.screenY(258);
         double radius = Wire.radius(camera);
+        joints = 0;
         for (int i = 1; i < main.length; i++) {
             int index = main[i - 1];
             Node from = slots[index];
@@ -239,7 +308,18 @@ final class Expedition {
             if (armHot || hover == from || hover == to) {
                 color = 0xffdedeb8;
             }
-            Paint.square(joint, y, radius, color);
+            jointX[joints] = joint;
+            jointColor[joints++] = color;
+        }
+    }
+
+    // Draw untextured junctions after the dependency batch so the lines cannot cover them.
+    void drawJoints(Camera camera) {
+        double y = camera.screenY(258);
+        double radius = Wire.radius(camera);
+        for (int i = 0; i < joints; i++) {
+            double joint = jointX[i];
+            Paint.square(joint, y, radius, jointColor[i]);
             Paint.square(joint, y, radius * .53, 0xff30282b);
             Paint.square(joint, y, radius * .26, 0xffdec9af);
         }

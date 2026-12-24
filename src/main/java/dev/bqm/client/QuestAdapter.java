@@ -2,9 +2,12 @@ package dev.bqm.client;
 
 import static dev.bqm.client.QuestModel.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeSet;
 import java.util.UUID;
 
@@ -17,6 +20,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 
 import betterquesting.api.api.QuestingAPI;
+import betterquesting.api.enums.EnumQuestState;
 import betterquesting.api.enums.EnumQuestVisibility;
 import betterquesting.api.properties.NativeProps;
 import betterquesting.api.questing.IQuest;
@@ -50,13 +54,21 @@ final class QuestAdapter {
     private final EntityPlayer player = Minecraft.getMinecraft().thePlayer;
     private final UUID user = QuestingAPI.getQuestingUUID(player);
     private final boolean editor = canEdit();
-    private final QuestModel model = new QuestModel();
+    private QuestModel model;
 
     static boolean canEdit() {
         return QuestSettings.INSTANCE.canUserEdit(Minecraft.getMinecraft().thePlayer);
     }
 
-    QuestModel read(boolean editing) {
+    private final List<Node> changes = new ArrayList<>();
+    private QuestModel previous;
+    private boolean layoutChanged;
+
+    QuestModel read(boolean editing, QuestModel cached) {
+        previous = cached != null && cached.editor == editor && cached.editing == editing ? cached : null;
+        model = new QuestModel(previous);
+        model.editor = editor;
+        model.editing = editing;
         model.title = QuestSettings.INSTANCE.getProperty(NativeProps.PACK_NAME);
         DBEntry<IParty> party = PartyManager.INSTANCE.getParty(user);
         if (party != null) {
@@ -66,7 +78,38 @@ final class QuestAdapter {
         }
         for (Map.Entry<UUID, IQuestLine> entry : QuestLineDatabase.INSTANCE.getOrderedEntries()) {
             readChapter(entry.getKey(), entry.getValue());
+            if (layoutChanged) {
+                break;
+            }
         }
+        if (previous != null) {
+            if (layoutChanged || !model.title.equals(previous.title)
+                || !model.chapters.keySet()
+                    .equals(previous.chapters.keySet())) {
+                return new QuestAdapter().read(editing, null);
+            }
+            if (changes.isEmpty() && model.party.equals(previous.party)) {
+                return previous;
+            }
+            // Commit only after all BQ reads succeeded.
+            for (Node update : changes) {
+                model.applyProgress(update);
+            }
+            return model;
+        }
+        link(editing);
+        for (Node node : model.nodes.values()) {
+            if (node.complete()) {
+                model.done++;
+            }
+            if (node.state == State.PENDING) {
+                model.pending++;
+            }
+        }
+        return model;
+    }
+
+    private void link(boolean editing) {
         for (Chapter chapter : model.chapters.values()) {
             Expedition.arrange(model.title, chapter, editing);
             for (Node node : chapter.nodes.values()) {
@@ -88,15 +131,6 @@ final class QuestAdapter {
                 }
             }
         }
-        for (Node node : model.nodes.values()) {
-            if (node.complete()) {
-                model.done++;
-            }
-            if (node.state == State.PENDING) {
-                model.pending++;
-            }
-        }
-        return model;
     }
 
     private void readChapter(UUID id, IQuestLine line) {
@@ -104,15 +138,19 @@ final class QuestAdapter {
         if (!editor && visibility == EnumQuestVisibility.HIDDEN) {
             return;
         }
+        Chapter cached = previous == null ? null : previous.chapters.get(id);
         Chapter chapter = new Chapter();
         chapter.id = id;
         chapter.name = QuestTranslation.translateQuestLineName(id, line);
-        chapter.icon = item(line.getProperty(NativeProps.ICON));
-        String bg = line.getProperty(NativeProps.BG_IMAGE);
-        if (bg != null && !bg.isEmpty()) {
-            chapter.background = new ResourceLocation(bg);
-            chapter.bgSize = line.getProperty(NativeProps.BG_SIZE);
+        if (previous == null) {
+            chapter.icon = item(line.getProperty(NativeProps.ICON));
+            String bg = line.getProperty(NativeProps.BG_IMAGE);
+            if (bg != null && !bg.isEmpty()) {
+                chapter.background = new ResourceLocation(bg);
+                chapter.bgSize = line.getProperty(NativeProps.BG_SIZE);
+            }
         }
+        int shown = 0;
         boolean unlocked = editor || BQ_Settings.viewModeAllQuestLine;
         boolean complete = editor;
         for (Map.Entry<UUID, IQuestLineEntry> slot : line.entrySet()) {
@@ -121,9 +159,24 @@ final class QuestAdapter {
             if (q == null) {
                 continue;
             }
-            unlocked |= q.isUnlocked(user);
-            complete |= q.isComplete(user);
+            if (!unlocked && visibility == EnumQuestVisibility.UNLOCKED) {
+                unlocked = q.isUnlocked(user);
+            }
+            if (!complete && visibility == EnumQuestVisibility.COMPLETED) {
+                complete = q.isComplete(user);
+            }
             if (!QuestCache.isQuestShown(q, user, player)) {
+                continue;
+            }
+            shown++;
+            if (previous != null) {
+                Node old = cached == null ? null : cached.nodes.get(key);
+                if (cached != null && old == null) {
+                    layoutChanged = true;
+                }
+                if (old != null && !layoutChanged) {
+                    checkProgress(old, q, chapter, slot.getValue());
+                }
                 continue;
             }
             Node node = node(key, q, chapter, slot.getValue());
@@ -138,7 +191,15 @@ final class QuestAdapter {
         }
         if (visibility == EnumQuestVisibility.COMPLETED && !complete
             || visibility == EnumQuestVisibility.UNLOCKED && !unlocked
-            || !editor && BQ_Settings.hideLockedQuestLines && chapter.nodes.isEmpty() && !BQ_Settings.viewMode) {
+            || !editor && BQ_Settings.hideLockedQuestLines && shown == 0 && !BQ_Settings.viewMode) {
+            return;
+        }
+        if (previous != null) {
+            if (cached == null || shown != cached.nodes.size()) {
+                layoutChanged = true;
+                return;
+            }
+            model.chapters.put(id, cached);
             return;
         }
         NBTTagCompound art = EditClient.visuals.getCompoundTag("art." + id);
@@ -151,8 +212,122 @@ final class QuestAdapter {
         chapter.nodes.forEach(model.nodes::putIfAbsent);
     }
 
+    // DatabaseEvent.Update carries a database type, but no quest IDs or config/progress distinction.
+    static final class Inputs {
+
+        final String name, description;
+        final boolean main;
+        final int x, y, width, height;
+        final Map<UUID, IQuest.RequirementType> requirements = new HashMap<>();
+        final List<DBEntry<ITask>> tasks;
+        final List<DBEntry<IReward>> rewards;
+        final boolean[] done;
+        final Object[] values;
+        EnumQuestState state;
+        String research;
+
+        Inputs(IQuest quest, IQuestLineEntry rect) {
+            name = quest.getProperty(NativeProps.NAME);
+            description = quest.getProperty(NativeProps.DESC);
+            main = quest.getProperty(NativeProps.MAIN);
+            x = rect.getPosX();
+            y = rect.getPosY();
+            width = rect.getSizeX();
+            height = rect.getSizeY();
+            tasks = new ArrayList<>(
+                quest.getTasks()
+                    .getEntries());
+            rewards = new ArrayList<>(
+                quest.getRewards()
+                    .getEntries());
+            done = new boolean[tasks.size()];
+            values = new Object[tasks.size()];
+        }
+
+        boolean sameLayout(Node old, IQuest quest, IQuestLineEntry rect) {
+            if (x != rect.getPosX() || y != rect.getPosY()
+                || width != rect.getSizeX()
+                || height != rect.getSizeY()
+                || !Objects.equals(name, quest.getProperty(NativeProps.NAME))
+                || !Objects.equals(description, quest.getProperty(NativeProps.DESC))
+                || main != quest.getProperty(NativeProps.MAIN)
+                || old.hidden != (quest.getProperty(NativeProps.VISIBILITY) == EnumQuestVisibility.HIDDEN)
+                || old.repeatable != (quest.getProperty(NativeProps.REPEAT_TIME) >= 0)
+                || !requirements.keySet()
+                    .equals(quest.getRequirements())) {
+                return false;
+            }
+            for (var entry : requirements.entrySet()) {
+                if (entry.getValue() != quest.getRequirementType(entry.getKey())) {
+                    return false;
+                }
+            }
+            BigItemStack icon = quest.getProperty(NativeProps.ICON);
+            if (icon == null || icon.getBaseStack() == null) {
+                return old.icon == null;
+            }
+            return old.icon != null && old.icon.stackSize == icon.stackSize
+                && old.icon.isItemEqual(icon.getBaseStack())
+                && ItemStack.areItemStackTagsEqual(old.icon, icon.getBaseStack());
+        }
+    }
+
+    private void checkProgress(Node old, IQuest quest, Chapter chapter, IQuestLineEntry rect) {
+        Inputs inputs = old.inputs;
+        if (!inputs.sameLayout(old, quest, rect)) {
+            layoutChanged = true;
+            return;
+        }
+        try {
+            if (unchanged(old, quest)) {
+                return;
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            // Retry through the normal adapter, which isolates failing task and research providers.
+            Modern.LOG.debug("Cannot compare quest {}", old.id, ex);
+        }
+        Node update = node(old.id, quest, chapter, rect);
+        if (!Objects.equals(old.hint, update.hint)) {
+            layoutChanged = true;
+        }
+        changes.add(update);
+    }
+
+    private boolean unchanged(Node old, IQuest quest) {
+        Inputs inputs = old.inputs;
+        if (inputs.state != quest.getState(player)
+            || inputs.state == EnumQuestState.COMPLETED && (!old.rewards.isEmpty() || !old.choices.isEmpty())
+                && (old.state == State.CLAIMED) != quest.hasClaimed(user)
+            || !inputs.tasks.equals(
+                quest.getTasks()
+                    .getEntries())
+            || !inputs.rewards.equals(
+                quest.getRewards()
+                    .getEntries())
+            || !Objects.equals(old.hint, ResearchHints.describe(old.id, inputs.research, user))) {
+            return false;
+        }
+        for (int i = 0; i < inputs.tasks.size(); i++) {
+            ITask task = inputs.tasks.get(i)
+                .getValue();
+            if (inputs.done[i] != (task.isComplete(user) || task.ignored(user))
+                || !Objects.deepEquals(inputs.values[i], progress(task))) {
+                return false;
+            }
+        }
+        for (Choice choice : old.choices) {
+            if (!(quest.getRewards()
+                .getValue(choice.index) instanceof RewardChoice reward)
+                || choice.selected != reward.getSelecton(user)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private Node node(UUID id, IQuest q, Chapter chapter, IQuestLineEntry rect) {
         Node n = new Node();
+        n.inputs = new Inputs(q, rect);
         n.id = id;
         n.chapter = chapter.id;
         n.w = Math.max(1, rect.getSizeX());
@@ -185,6 +360,7 @@ final class QuestAdapter {
             n.texture = new ResourceLocation(style.getString("texture"));
         }
         String research = Preferences.session.research.getOrDefault(id, style.getString("hint"));
+        n.inputs.research = research;
         n.hint = research;
         try {
             n.hint = ResearchHints.describe(id, research, user);
@@ -193,6 +369,7 @@ final class QuestAdapter {
         }
         for (UUID parent : q.getRequirements()) {
             IQuest.RequirementType type = q.getRequirementType(parent);
+            n.inputs.requirements.put(parent, type);
             if (type != IQuest.RequirementType.HIDDEN || editor) {
                 n.parents.add(parent);
             }
@@ -211,16 +388,18 @@ final class QuestAdapter {
             text.append(' ')
                 .append(n.icon.getDisplayName());
         }
-        for (DBEntry<ITask> entry : q.getTasks()
-            .getEntries()) {
-            n.count++;
+        for (DBEntry<ITask> entry : n.inputs.tasks) {
+            int slot = n.count++;
             ITask task = entry.getValue();
             boolean done = task.isComplete(user) || task.ignored(user);
+            n.inputs.done[slot] = done;
             if (done) {
                 n.done++;
             }
             try {
-                describeTask(n, entry, done);
+                Object progress = progress(task);
+                n.inputs.values[slot] = progress instanceof int[]values ? values.clone() : progress;
+                describeTask(n, entry, done, progress);
                 List<String> extra = task.getTextsForSearch();
                 if (extra != null) {
                     extra.forEach(
@@ -239,8 +418,7 @@ final class QuestAdapter {
                         done));
             }
         }
-        for (DBEntry<IReward> entry : q.getRewards()
-            .getEntries()) {
+        for (DBEntry<IReward> entry : n.inputs.rewards) {
             describeReward(n, entry);
         }
         n.tasks.forEach(
@@ -257,7 +435,8 @@ final class QuestAdapter {
         }
         n.search = EnumChatFormatting.getTextWithoutFormattingCodes(text.toString())
             .toLowerCase(Locale.ROOT);
-        switch (q.getState(player)) {
+        n.inputs.state = q.getState(player);
+        switch (n.inputs.state) {
             case LOCKED:
                 n.state = State.LOCKED;
                 break;
@@ -277,12 +456,14 @@ final class QuestAdapter {
         return n;
     }
 
-    private void describeTask(Node n, DBEntry<ITask> entry, boolean done) {
+    private Object progress(ITask task) {
+        return task instanceof TaskProgressableBase<?>base ? base.getUsersProgress(user) : null;
+    }
+
+    private void describeTask(Node n, DBEntry<ITask> entry, boolean done, Object progress) {
         ITask task = entry.getValue();
         String name = QuestTranslation.translate(task.getUnlocalisedName());
         int index = entry.getID();
-        Object progress = task instanceof TaskProgressableBase ? ((TaskProgressableBase<?>) task).getUsersProgress(user)
-            : null;
         int[] values = progress instanceof int[] ? (int[]) progress : new int[0];
         for (int value : values) {
             if (value > 0) {
@@ -327,8 +508,8 @@ final class QuestAdapter {
             if ("betterquestingmodern:research_points".equals(
                 reward.getFactoryID()
                     .toString())) {
-                int points = reward.writeToNBT(new NBTTagCompound())
-                    .getInteger("points");
+                var data = reward.writeToNBT(new NBTTagCompound());
+                String points = data.getInteger("points") + (data.getBoolean("halfPoint") ? ".5" : "");
                 node.rewards.add(new Row(index, Paint.tr("researchPoints"), Paint.RESEARCH, "+" + points));
                 return;
             }

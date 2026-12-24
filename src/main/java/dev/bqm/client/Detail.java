@@ -180,9 +180,6 @@ final class Detail {
         } finally {
             unclip();
         }
-        if (ui.tooltip != null && ui.my >= start && ui.my < bottom) {
-            ui.placeTooltipOutside(left, top, right);
-        }
         if (max > 0) {
             int thumb = Math.max(6, visible * visible / content);
             box(right - 4, start + (visible - thumb) * offset / max, 2, thumb, t.muted);

@@ -1,0 +1,258 @@
+{
+  "aliases": {
+    "主线 Ⅱ · 从箱子到终端": "主线 Ⅱ · 第一件包裹",
+    "主线 Ⅵ · 超算与封包": "主线 Ⅵ · 星辉工坊",
+    "主线 Ⅷ · 量子时代": "主线 Ⅷ · 纪元之心",
+    "无中生有": "Ex Nihilo",
+    "工业 2 供电": "IndustrialCraft 2",
+    "工业2": "IndustrialCraft 2",
+    "末影接口": "Ender IO",
+    "我的工厂": "MineFactory Reloaded",
+    "林业养蜂": "Forestry",
+    "林业": "Forestry",
+    "应用能源 2": "Applied Energistics 2",
+    "应用能源2": "Applied Energistics 2",
+    "通用机械": "Mekanism",
+    "工业升级炼油": "Industrial Upgrade · 炼油",
+    "工业升级 · 炼油": "Industrial Upgrade · 炼油",
+    "裂变与聚变": "Mekanism Generators",
+    "通用机械发电机": "Mekanism Generators",
+    "神秘时代": "Thaumcraft",
+    "植物魔法": "Botania",
+    "血魔法": "Blood Magic",
+    "UU 与光伏": "Industrial Upgrade · 光伏",
+    "工业升级 · 光伏": "Industrial Upgrade · 光伏",
+    "龙之研究": "Draconic Evolution",
+    "Neo ECO AE 扩展": "NeoECOAEExtension",
+    "封包自动化": "PackagedAuto",
+    "封包合成": "PackagedAuto",
+    "无尽贪婪": "Avaritia",
+    "暮色森林": "The Twilight Forest",
+    "自动魔法与神秘能源": "Thaumic Energistics",
+    "神秘能源": "Thaumic Energistics",
+    "田园与厨房": "Farmer's Delight",
+    "农夫乐事": "Farmer's Delight",
+    "拔刀剑与血刃": "SlashBlade",
+    "拔刀剑": "SlashBlade",
+    "等价交换": "ProjectE"
+  },
+  "research": {
+    "11f083c6-3d73-5ae4-ace5-e20060368a10": [
+      {
+        "project": "foundation",
+        "dx": 84, "dy": 0, "size": 60,
+        "from": ["1ed793b5-3f2e-58f0-b7ce-b8dde6d63910"]
+      }
+    ],
+    "51f83931-b250-57a0-a728-7f3e07cab910": [
+      {
+        "project": "power_control",
+        "dx": -30, "dy": 60, "size": 42,
+        "from": ["46ef60e0-1b38-5238-a3a2-d09afeae9ae8"]
+      },
+      {
+        "project": "automation",
+        "dx": -120, "dy": 60, "size": 42,
+        "from": ["85efd4d5-9794-5550-bef8-663cc4a41b18"],
+        "to": ["84f8059a-2f3e-5418-8fb8-3ff4e364d430"],
+        "parentPath": [474, 204, 564, 204]
+      }
+    ],
+    "6f9fb3c6-32b5-5f98-b61f-fa7eecef7758": [
+      {
+        "project": "refining",
+        "dx": 24, "dy": 30, "size": 36,
+        "from": [
+          "e5b1308b-95b7-59d4-9701-63f498f6ce98",
+          "ba23f60a-1f8c-55d0-9175-9f678ffe5ac8"
+        ],
+        "to": ["abf26114-6c53-5cf8-9704-5ccb35bba9e8"]
+      }
+    ],
+    "d63d13d6-e7d9-5014-b6f8-ba37b5926408": [
+      {
+        "project": "fusion",
+        "dx": 60, "dy": 0, "size": 36,
+        "from": [
+          "6b431442-61d8-5a48-9160-d78ab5f9fca0",
+          "19a0341a-59c8-5698-a756-6780fa7d7960"
+        ],
+        "to": ["322c02a6-986d-5b60-bbfd-d255e543a0a0"]
+      }
+    ],
+    "e8b91243-a9f5-5320-aea5-300f035f10a0": [
+      {
+        "project": "dragon",
+        "dx": 0, "dy": 60, "size": 42,
+        "from": ["cd5ebdaf-2790-5463-9c07-c076e3eaec92"],
+        "to": ["727d0fe0-5910-5fe8-bb1a-41f2389aa358"]
+      }
+    ],
+    "5adeac8a-37e4-50f0-817d-c3a294f60308": [
+      {
+        "project": "computing",
+        "dx": 42, "dy": -36, "size": 36,
+        "from": ["3fe6da91-6742-5618-a255-d73071607280"],
+        "to": ["e494893c-9daa-57f4-a31d-0208cb2013f0"]
+      }
+    ],
+    "6638b8da-8c62-58b8-b9d6-41f23c16f710": [
+      {
+        "project": "neutron",
+        "dx": 240, "dy": -60, "size": 48,
+        "from": [
+          "10d79ef0-3cfc-520c-a3ff-b435f10fe3c0",
+          "cbd6d9fc-a7aa-4fe0-9b0a-8cbb6ae6d230",
+          "a5091615-4986-5f48-a27d-88678f920718",
+          "1d7c5977-d434-5879-82e4-036254bfd53e"
+        ],
+        "to": ["8dd126f4-15ea-5d38-b751-128da35d8e50"],
+        "via": {
+          "10d79ef0-3cfc-520c-a3ff-b435f10fe3c0": [402, 264, 402, 234],
+          "cbd6d9fc-a7aa-4fe0-9b0a-8cbb6ae6d230": [402, 324, 402, 234],
+          "a5091615-4986-5f48-a27d-88678f920718": [402, 426, 402, 234]
+        }
+      }
+    ],
+    "11315f35-4bd6-5868-93c9-e56fa510b920": [
+      {
+        "project": "infinity",
+        "dx": -60, "dy": 132, "size": 48,
+        "from": [
+          "e33c5cf1-6a36-5ab0-b7e8-6149888cce68",
+          "2351516a-0af9-5c33-8b0a-663b34f0db24"
+        ],
+        "to": ["41b0f69a-de3d-5c18-901a-148473064ab8"]
+      }
+    ],
+    "13f01c1e-7fd7-5e20-a8af-cb06ccb60a58": [
+      {
+        "project": "creative",
+        "dx": 144, "dy": 204, "size": 40,
+        "from": ["f3bc4f34-5ad5-55b0-8f41-952feda5b770"],
+        "to": [
+          "cfc14c1a-bef7-5a70-9989-0b3cc12a1f68",
+          "7d6bd19e-e583-56a0-8ab8-36458bd7f6b0"
+        ]
+      }
+    ],
+    "2b1d14af-ea72-5c6e-869d-4dd157e0f35c": [
+      {
+        "project": "exchange",
+        "dx": 0, "dy": -60, "size": 48,
+        "from": ["2a8cc170-c53b-5a0c-a786-8736eee3a268"],
+        "to": ["2906b654-aec8-5e63-a970-7f37b9931c8b"]
+      }
+    ]
+  },
+  "chapters": {
+    "主线 Ⅰ · 第一度电": {
+      "x": 0, "y": 0, "main": true,
+      "onHover": {
+        "Ex Nihilo": [],
+        "主线 Ⅲ · 一矿五锭": [0, -48, 240, -48],
+        "Ender IO": [0, -48, 144, -48],
+        "Forestry": [-56, -48],
+        "Farmer's Delight": [-56, -48, -168, -48],
+        "Mekanism": [0, -48, 288, -48],
+        "Thaumcraft": [0, 48, 528, 48],
+        "Botania": [0, 48, 480, 48, 480, 144, 576, 144],
+        "Blood Magic": [0, 48, 480, 48, 480, 144, 576, 144, 576, 192],
+        "The Twilight Forest": [0, 48, 768, 48, 768, 192]
+      }
+    },
+    "主线 Ⅱ · 第一件包裹": {
+      "x": 144, "y": 0, "main": true,
+      "onHover": {
+        "主线 Ⅵ · 星辉工坊": [144, -48, 720, -48],
+        "Mekanism": [144, -48, 288, -48],
+        "Avaritia": [144, -48, 864, -48],
+        "Thaumic Energistics": [144, 48, 480, 48, 480, 192]
+      }
+    },
+    "主线 Ⅲ · 一矿五锭": {
+      "x": 288, "y": 0, "main": true,
+      "onHover": {
+        "Mekanism Generators": []
+      }
+    },
+    "主线 Ⅳ · 点亮长夜": { "x": 432, "y": 0, "main": true },
+    "主线 Ⅴ · 花、铁与龙": {
+      "x": 576, "y": 0, "main": true,
+      "onHover": {
+        "ECO 超算": [576, -48, 720, -48],
+        "PackagedAuto": [576, 48, 216, 48],
+        "Thaumcraft": [528, 48],
+        "Botania": [624, 48]
+      }
+    },
+    "主线 Ⅵ · 星辉工坊": {
+      "x": 720, "y": 0, "main": true,
+      "onHover": {
+        "PackagedAuto": [720, 48, 216, 48],
+        "Avaritia": [720, -48, 864, -48]
+      }
+    },
+    "主线 Ⅶ · 一块无尽": { "x": 864, "y": 0, "main": true },
+    "主线 Ⅷ · 纪元之心": {
+      "x": 1008, "y": 0, "main": true,
+      "onHover": {
+        "Draconic Evolution": [1008, -144, 576, -144],
+        "Avaritia": []
+      }
+    },
+    "Ex Nihilo": { "x": -112, "y": 0 },
+    "MineFactory Reloaded": { "x": -112, "y": -96 },
+    "Farmer's Delight": { "x": -168, "y": -192 },
+    "Forestry": {
+      "x": -56, "y": -192,
+      "onHover": {
+        "MineFactory Reloaded": []
+      }
+    },
+    "IndustrialCraft 2": { "x": 0, "y": -96 },
+    "Ender IO": { "x": 144, "y": -96 },
+    "Mekanism": { "x": 288, "y": -96 },
+    "Mekanism Generators": { "x": 384, "y": -96 },
+    "Industrial Upgrade · 光伏": { "x": 480, "y": -96 },
+    "Draconic Evolution": {
+      "x": 576, "y": -96,
+      "onHover": {
+        "主线 Ⅷ · 纪元之心": [576, -48, 1008, -48]
+      }
+    },
+    "ECO 超算": { "x": 720, "y": -96 },
+    "NeoECOAEExtension": { "x": 216, "y": -96 },
+    "Avaritia": { "x": 864, "y": -96 },
+    "SlashBlade": { "x": 0, "y": 96 },
+    "Applied Energistics 2": { "x": 144, "y": 96 },
+    "Industrial Upgrade · 炼油": { "x": 288, "y": 96 },
+    "ProjectE": { "x": 432, "y": 96 },
+    "Thaumcraft": { "x": 528, "y": 96 },
+    "Botania": {
+      "x": 624, "y": 96,
+      "onHover": {
+        "Draconic Evolution": [648, 48, 648, -48, 576, -48]
+      }
+    },
+    "PackagedAuto": { "x": 216, "y": 96 },
+    "Thaumic Energistics": {
+      "x": 528, "y": 192,
+      "onHover": {
+        "Thaumcraft": []
+      }
+    },
+    "Blood Magic": {
+      "x": 624, "y": 192,
+      "onHover": {
+        "Botania": []
+      }
+    },
+    "The Twilight Forest": {
+      "x": 720, "y": 192,
+      "onHover": {
+        "Botania": []
+      }
+    }
+  }
+}

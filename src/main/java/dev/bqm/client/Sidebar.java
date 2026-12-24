@@ -212,7 +212,10 @@ final class Sidebar {
         if ("main".equals(groupOf(chapter)) && caption.startsWith("主线 ")) {
             caption = caption.substring(3);
         }
-        text(caption, 25, y + 3, space, hot ? 0xffffffaa : color);
+        int length = MC.fontRenderer.getStringWidth(caption);
+        float scale = Math.min(prefs.fontScale, Math.max(.5f, (space - 1f) / Math.max(1, length)));
+        int textY = y + Math.max(0, Math.round((rowHeight - 8 * scale) / 2));
+        label(caption, 25, textY, space, hot ? 0xffffffaa : color, scale);
         if (chapter.pending > 0) {
             pendingBadge(width - 13, y + 2, 9);
         }
