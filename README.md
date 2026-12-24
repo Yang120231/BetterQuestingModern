@@ -19,7 +19,7 @@ Better Questing Modern (BQM) is a Forge add-on for [Better Questing](https://git
 | GTNHLib | 0.11.58 | Required library |
 | Not Enough Items | 2.8.176-GTNH | Optional recipe and usage lookup |
 
-Place `BetterQuestingModern-1.0.0.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
+Place `BetterQuestingModern-1.0.1.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
 
 ## Using the quest book
 
@@ -51,7 +51,7 @@ The Gradle daemon uses JDK 25. The Minecraft client targets Java 8.
 .\gradlew.bat build
 ```
 
-The distributable file is `build/libs/BetterQuestingModern-1.0.0.jar`.
+The distributable file is `build/libs/BetterQuestingModern-1.0.1.jar`.
 
 ## License
 

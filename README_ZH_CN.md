@@ -69,7 +69,7 @@ BQM 编辑器读取并写回 Better Questing 的任务定义和章节定义，�
 .\gradlew.bat build
 ```
 
-正式文件为 `build/libs/BetterQuestingModern-1.0.0.jar`。
+正式文件为 `build/libs/BetterQuestingModern-1.0.1.jar`。
 
 ## 兼容性
 
