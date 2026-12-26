@@ -96,6 +96,15 @@ final class QuestModel {
         final List<Row> rewards = new ArrayList<>();
         final List<Choice> choices = new ArrayList<>();
 
+        boolean hasOnlyCheckboxes() {
+            for (Row task : tasks) {
+                if (!task.check) {
+                    return false;
+                }
+            }
+            return !tasks.isEmpty();
+        }
+
         boolean needsChoice() {
             for (Choice choice : choices) {
                 if (!choice.ready()) {

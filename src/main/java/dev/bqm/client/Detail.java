@@ -142,7 +142,7 @@ final class Detail {
         if (!node.tasks.isEmpty() && !node.complete()
             && node.state != State.LOCKED
             && ui.hit(taskX + 18, header, half - 36, 16, () -> Actions.submit(node, -1))) {
-            ui.tooltip = tr("submit");
+            ui.tooltip = tr(node.hasOnlyCheckboxes() ? "checkProgress" : "submit");
         }
         box(middle, header, dividerWidth, 16, t.border);
         int start = top + 33;

@@ -161,7 +161,7 @@ final class Actions {
         if (quest == null || n.state == State.LOCKED
             || !quest.canSubmit(MC.thePlayer)
             || System.currentTimeMillis() < submitted) {
-            ClientProxy.notice("unavailable");
+            ClientProxy.notice(id >= 0 || n.hasOnlyCheckboxes() ? "retryLater" : "unavailable");
             return;
         }
         submitted = System.currentTimeMillis() + 750;
