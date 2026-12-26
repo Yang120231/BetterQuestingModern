@@ -18,6 +18,7 @@ final class Widgets {
     int mx, my, width, height;
     String tooltip;
     ItemStack hovered;
+    private int hitCount;
 
     private static class Hit {
 
@@ -35,7 +36,7 @@ final class Widgets {
         this.width = width;
         this.height = height;
         theme = Preferences.current.palette();
-        hits.clear();
+        resetHits();
         tooltip = null;
         hovered = null;
     }
@@ -45,7 +46,7 @@ final class Widgets {
     }
 
     void modal(boolean shade) {
-        hits.clear();
+        resetHits();
         tooltip = null;
         hovered = null;
         // Map items write depth even though the 2D panel itself ignores it.
@@ -75,26 +76,40 @@ final class Widgets {
     }
 
     boolean hit(int x, int y, int w, int h, Runnable action) {
-        Hit hit = new Hit();
+        Hit hit;
+        if (hitCount == hits.size()) {
+            hit = new Hit();
+            hits.add(hit);
+        } else {
+            hit = hits.get(hitCount);
+        }
+        hitCount++;
         hit.x = x;
         hit.y = y;
         hit.w = w;
         hit.h = h;
         hit.action = action;
-        hits.add(hit);
         return hit.contains(mx, my);
     }
 
     boolean click(int x, int y) {
-        for (int i = hits.size() - 1; i >= 0; i--) {
+        for (int i = hitCount - 1; i >= 0; i--) {
             Hit hit = hits.get(i);
             if (hit.contains(x, y)) {
-                hits.clear();
-                hit.action.run();
+                Runnable action = hit.action;
+                resetHits();
+                action.run();
                 return true;
             }
         }
         return false;
+    }
+
+    private void resetHits() {
+        for (int i = 0; i < hitCount; i++) {
+            hits.get(i).action = null;
+        }
+        hitCount = 0;
     }
 
     void button(int x, int y, int w, String label, Runnable action) {

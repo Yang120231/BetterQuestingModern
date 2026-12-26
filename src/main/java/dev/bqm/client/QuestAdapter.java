@@ -60,6 +60,20 @@ final class QuestAdapter {
         return QuestSettings.INSTANCE.canUserEdit(Minecraft.getMinecraft().thePlayer);
     }
 
+    static String partyName(EntityPlayer player) {
+        if (player == null) {
+            return "";
+        }
+        UUID user = QuestingAPI.getQuestingUUID(player);
+        DBEntry<IParty> party = PartyManager.INSTANCE.getParty(user);
+        if (party == null) {
+            return "";
+        }
+        return party.getValue()
+            .getProperties()
+            .getProperty(NativeProps.NAME);
+    }
+
     private final List<Node> changes = new ArrayList<>();
     private QuestModel previous;
     private boolean layoutChanged;
@@ -70,12 +84,7 @@ final class QuestAdapter {
         model.editor = editor;
         model.editing = editing;
         model.title = QuestSettings.INSTANCE.getProperty(NativeProps.PACK_NAME);
-        DBEntry<IParty> party = PartyManager.INSTANCE.getParty(user);
-        if (party != null) {
-            model.party = party.getValue()
-                .getProperties()
-                .getProperty(NativeProps.NAME);
-        }
+        model.party = partyName(player);
         for (Map.Entry<UUID, IQuestLine> entry : QuestLineDatabase.INSTANCE.getOrderedEntries()) {
             readChapter(entry.getKey(), entry.getValue());
             if (layoutChanged) {

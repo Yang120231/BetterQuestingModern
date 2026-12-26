@@ -69,6 +69,8 @@ final class Research {
     // Resolve the optional API only when a project is visible in the book.
     private Method getRevision;
     private boolean unavailable;
+    private long nextRevisionCheck;
+    private static final long REVISION_CHECK_INTERVAL = 180;
 
     private void readRegistry() throws ReflectiveOperationException {
         var state = Class.forName("dev.bqm.research.client.ResearchClientState");
@@ -150,6 +152,11 @@ final class Research {
             return false;
         }
         try {
+            long now = System.currentTimeMillis();
+            if (!force && getRevision != null && now < nextRevisionCheck) {
+                return false;
+            }
+            nextRevisionCheck = now + REVISION_CHECK_INTERVAL;
             if (!force && getRevision != null && revision == (long) getRevision.invoke(null)) {
                 return false;
             }
@@ -243,13 +250,17 @@ final class Research {
         if (placements == null) {
             return;
         }
-        refreshRegistry(false);
+        boolean changed = refreshRegistry(false);
         if (unavailable) {
             chapter.research = null;
             return;
         }
         if (chapter.research == null) {
             chapter.research = new Layout(chapter, placements, registered);
+            changed = true;
+        }
+        if (!changed) {
+            return;
         }
         chapter.research.nodes.forEach((id, node) -> {
             Entry entry = registered.get(id);

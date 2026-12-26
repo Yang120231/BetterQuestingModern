@@ -35,6 +35,7 @@ public final class ClientProxy extends CommonProxy {
     static long until;
     private static boolean dirty = true;
     private static boolean rebuild = true;
+    private static boolean partyDirty;
     private EntityPlayer viewer;
     private static long nextRead;
     private KeyBinding open;
@@ -73,6 +74,10 @@ public final class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public void database(DatabaseEvent.Update event) {
+        if (event.getType() == DatabaseEvent.DBType.PARTY) {
+            partyDirty = true;
+            return;
+        }
         dirty = true;
         rebuild |= event.getType() != DatabaseEvent.DBType.QUEST;
     }
@@ -88,6 +93,7 @@ public final class ClientProxy extends CommonProxy {
             Actions.reset();
             model = new QuestModel();
             nativeMode = false;
+            partyDirty = false;
             invalidate();
             nextRead = 0;
             if (viewer != null) {
@@ -97,6 +103,9 @@ public final class ClientProxy extends CommonProxy {
         }
         if (viewer == null) {
             return;
+        }
+        if (partyDirty && (MC.currentScreen instanceof ModernScreen || !Preferences.session.tracked.isEmpty())) {
+            refreshParty();
         }
         EditClient.tick();
         Actions.tick();
@@ -120,8 +129,17 @@ public final class ClientProxy extends CommonProxy {
             return false;
         }
         model = snapshot;
+        partyDirty = false;
         nextRead = System.currentTimeMillis() + 180;
         return true;
+    }
+
+    private static void refreshParty() {
+        String party = QuestAdapter.partyName(MC.thePlayer);
+        if (!model.party.equals(party)) {
+            model.party = party;
+        }
+        partyDirty = false;
     }
 
     private static QuestModel snapshot(boolean editing, QuestModel previous) {

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 
 final class QuestModel {
@@ -81,6 +82,9 @@ final class QuestModel {
         boolean styled, entry, milestone, pendingRewards;
         boolean blueprint;
         Research.Topic topic;
+        IIcon flatItem;
+        int flatItemColor;
+        boolean flatItemResolved;
         double x, y, w, h;
         int count, done;
         State state;

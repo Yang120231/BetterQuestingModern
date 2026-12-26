@@ -149,18 +149,10 @@ final class MapRenderer {
                 || node != hover && Math.min(node.w, node.h) * camera.zoom < 8) {
                 continue;
             }
-            var stack = node.icon;
-            if (stack.getItemSpriteNumber() != 1 || stack.getItem()
-                .requiresMultipleRenderPasses()
-                || stack.hasEffect(0)
-                || MinecraftForgeClient.getItemRenderer(stack, IItemRenderer.ItemRenderType.INVENTORY) != null) {
-                continue;
-            }
-            IIcon sprite = stack.getIconIndex();
-            if (sprite != null) {
-                sprites[i] = sprite;
-                colors[i] = stack.getItem()
-                    .getColorFromItemStack(stack, 0);
+            resolveFlatItem(node);
+            if (node.flatItem != null) {
+                sprites[i] = node.flatItem;
+                colors[i] = node.flatItemColor;
                 flat.set(i);
             }
         }
@@ -205,6 +197,25 @@ final class MapRenderer {
         } finally {
             endBatch();
             glPopAttrib();
+        }
+    }
+
+    private static void resolveFlatItem(Node node) {
+        if (node.flatItemResolved) {
+            return;
+        }
+        node.flatItemResolved = true;
+        var stack = node.icon;
+        if (stack.getItemSpriteNumber() != 1 || stack.getItem()
+            .requiresMultipleRenderPasses()
+            || stack.hasEffect(0)
+            || MinecraftForgeClient.getItemRenderer(stack, IItemRenderer.ItemRenderType.INVENTORY) != null) {
+            return;
+        }
+        node.flatItem = stack.getIconIndex();
+        if (node.flatItem != null) {
+            node.flatItemColor = stack.getItem()
+                .getColorFromItemStack(stack, 0);
         }
     }
 
