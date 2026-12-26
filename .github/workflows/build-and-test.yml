@@ -3,8 +3,10 @@ name: Build and test
 on:
   pull_request:
     branches: [main]
+    paths-ignore: ['README*.md', 'docs/screenshots/**', '.changelogs/**']
   push:
     branches: [main]
+    paths-ignore: ['README*.md', 'docs/screenshots/**', '.changelogs/**']
   workflow_dispatch:
 
 permissions:
