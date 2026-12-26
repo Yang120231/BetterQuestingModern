@@ -22,7 +22,7 @@ Better Questing Modern (BQM) is a Forge add-on for [Better Questing](https://git
 | GTNHLib | 0.11.58 | Required library |
 | Not Enough Items | 2.8.176-GTNH | Optional recipe and usage lookup |
 
-Place `BetterQuestingModern-1.0.2.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
+Place `BetterQuestingModern-<version>.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
 
 ## Using the quest book
 

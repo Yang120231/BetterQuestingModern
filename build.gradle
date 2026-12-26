@@ -2,11 +2,6 @@ plugins {
     id 'com.gtnewhorizons.gtnhconvention'
 }
 
-version = providers.gradleProperty('modVersion').get()
-if (System.getenv('GITHUB_REF_TYPE') == 'tag' && System.getenv('GITHUB_REF_NAME') != version) {
-    throw new GradleException("Release tag must match modVersion ($version)")
-}
-
 tasks.withType(Jar).configureEach {
     from('LICENSE') {
         into 'META-INF'

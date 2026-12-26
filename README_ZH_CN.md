@@ -36,7 +36,7 @@ Better Questing Modern 为 Better Questing 3.8.94-GTNH 提供现代化任务书�
 
 ## 安装
 
-将 `BetterQuestingModern-1.0.2.jar` 放入客户端的 `mods` 目录。
+将 `BetterQuestingModern-<版本号>.jar` 放入客户端的 `mods` 目录。
 
 运行环境需要以下组件。
 
