@@ -20,6 +20,7 @@ import betterquesting.api2.client.gui.panels.content.PanelTextBox;
 import betterquesting.api2.client.gui.resources.colors.GuiColorStatic;
 import betterquesting.api2.client.gui.resources.textures.SimpleNoUVTexture;
 import betterquesting.client.util.GuiTextToggles;
+import dev.bqm.Modern;
 
 final class Detail {
 
@@ -28,6 +29,7 @@ final class Detail {
     private static final int ICON_INSET = (SLOT - ICON) / 2;
     private static final int LINK_HEIGHT = 18;
     private static final int GROUP_HEADER = 14;
+    private static final ResourceLocation CHECKBOX = new ResourceLocation(Modern.ID, "textures/gui/checkbox.png");
     private static final Pattern IMAGE = Pattern
         .compile("\\[img height=([1-9]\\d{0,8})] *([^\\[\\]]+?:[^\\[\\]]+?) *\\[/img]");
     private final ModernScreen screen;
@@ -279,16 +281,23 @@ final class Detail {
             int option = i;
             Runnable action = selectable ? () -> Actions.choose(node, choice, option)
                 : () -> activate(node, row, tasks);
-            if (ui.hit(slot, hitY, SLOT, hitHeight, action)) {
+            boolean hot = ui.hit(slot, hitY, SLOT, hitHeight, action);
+            if (hot) {
                 box(slot, slotY, SLOT, SLOT, 0x24ffffff);
-                ui.tooltip = row.title;
                 ui.hovered = row.item;
+            }
+            int iconX = slot + ICON_INSET;
+            int iconY = slotY + ICON_INSET;
+            if (row.check) {
+                drawCheckbox(ui, node, row, iconX, iconY, hot);
+                continue;
+            }
+            if (hot) {
+                ui.tooltip = row.title;
                 if (selectable) {
                     ui.tooltip += "\n" + tr(selected ? "selected" : "clickToChoose");
                 }
             }
-            int iconX = slot + ICON_INSET;
-            int iconY = slotY + ICON_INSET;
             if (row.item != null) {
                 item(row.item, iconX, iconY, ICON);
             } else if (row.sprite >= 0) {
@@ -306,10 +315,30 @@ final class Detail {
         }
     }
 
+    private static void drawCheckbox(Widgets ui, Node node, Row row, int x, int y, boolean hot) {
+        Theme theme = ui.theme;
+        int color;
+        String tip;
+        if (row.done) {
+            color = theme.complete;
+            tip = "COMPLETE";
+        } else if (node.state == State.LOCKED || node.complete()) {
+            color = mix(theme.locked, theme.border, .4f);
+            tip = node.complete() ? "noConfirmationNeeded" : "checkboxLocked";
+        } else {
+            color = hot ? theme.text : theme.muted;
+            tip = "clickToComplete";
+        }
+        image(CHECKBOX, x, y, ICON, ICON, color);
+        if (hot) {
+            ui.tooltip = tr(tip);
+        }
+    }
+
     private void activate(Node node, Row row, boolean task) {
         if (row.item != null) {
             Actions.recipe(row.item, false);
-        } else if (task && row.check && !row.done) {
+        } else if (task && row.check && !row.done && node.state != State.LOCKED && !node.complete()) {
             Actions.submit(node, row.index);
         } else if (!task && node.state == State.PENDING) {
             Actions.claim(node);
