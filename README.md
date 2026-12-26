@@ -1,5 +1,8 @@
 <h1 align="center">Better Questing Modern</h1>
-<p align="center"><a href="https://github.com/Yang120231/BetterQuestingModern/releases/latest">Download</a></p>
+<p align="center">
+  <a href="docs/screenshots/pic1.png"><img src="docs/screenshots/pic1.png" width="49%" alt="Stone Age quest map in GT: New Horizons"></a>
+  <a href="docs/screenshots/pic2.png"><img src="docs/screenshots/pic2.png" width="49%" alt="Quest details with objectives, rewards and follow-up quests"></a>
+</p>
 <p align="center">Explore, track and edit quests on a full-screen map while keeping your existing layout and progress.</p>
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.7.10-548342?style=for-the-badge" alt="Minecraft 1.7.10">
@@ -31,28 +34,6 @@ Place `BetterQuestingModern-1.0.2.jar` in the client's `mods` folder. For multip
 - **Claim rewards** by chapter or across all chapters. For choice rewards, select one item per group and wait for server confirmation before claiming.
 
 BQM integrates with BetterQuestingResearch.
-
-## Editing a quest line
-
-Enable Better Questing edit mode with operator permissions. Select multiple nodes to align, distribute or snap them to a grid. Connect prerequisites, check for cycles and choose straight, elbow or curved links. Add text, images and frames to guide players through a chapter.
-
-Back up your world before editing. The editor writes quest and chapter definitions back to Better Questing. BQM keeps additional files under `betterquesting/modern/` in the world folder.
-
-| File | Contents |
-| --- | --- |
-| `visuals.dat` | Quest map display settings |
-| `previous.dat` | Previous quest book revision |
-| `backup.dat` | Manual editor backup |
-
-## Building from source
-
-The Gradle daemon uses JDK 25. The Minecraft client targets Java 8.
-
-```powershell
-.\gradlew.bat build
-```
-
-The distributable file is `build/libs/BetterQuestingModern-1.0.2.jar`.
 
 ## License
 

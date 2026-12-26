@@ -1,5 +1,8 @@
 <h1 align="center">Better Questing Modern</h1>
-<p align="center"><a href="https://github.com/Yang120231/BetterQuestingModern/releases/latest">下载正式版</a></p>
+<p align="center">
+  <a href="docs/screenshots/pic1.png"><img src="docs/screenshots/pic1.png" width="49%" alt="GT 新视野的石器时代任务地图"></a>
+  <a href="docs/screenshots/pic2.png"><img src="docs/screenshots/pic2.png" width="49%" alt="任务详情中的目标、奖励和后续任务"></a>
+</p>
 <p align="center">在全屏地图中浏览、追踪和编辑任务，保留原有任务布局与玩家进度。</p>
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.7.10-548342?style=for-the-badge" alt="Minecraft 1.7.10">
@@ -56,22 +59,6 @@ BQM 使用 Better Questing 的原有任务数据和存档。首次进入已有�
 任务书设置中的背景透明度滑块可调整地图背景。拖动时可直接预览，点击保存或关闭任务书后写入客户端配置。
 
 编辑模式要求玩家拥有 OP 权限，并且 Better Questing 的编辑模式已开启。独立服务端编辑时，客户端和服务端必须安装相同版本的 BQM。服务端执行权限判断、输入验证、数据写入和同步，客户端不会直接修改任务进度。
-
-## 编辑数据安全
-
-BQM 编辑器读取并写回 Better Questing 的任务定义和章节定义，同时保存现有任务进度。任务 UUID、章节 UUID、任务目标、奖励对象、依赖类型和第三方注册对象的序列化数据会随 Better Questing 数据一起保留。
-
-编辑写入使用临时文件和原子替换。失败时会恢复内存中的任务定义，上一份任务书保存在当前存档的 betterquesting/modern/previous.dat。手动备份位于 backup.dat。
-
-## 构建
-
-在仓库根目录执行以下命令即可独立构建。Gradle 守护进程使用 JDK 25，游戏客户端使用 Java 8。
-
-```powershell
-.\gradlew.bat build
-```
-
-正式文件为 `build/libs/BetterQuestingModern-1.0.2.jar`。
 
 ## 兼容性
 
