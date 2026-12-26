@@ -19,13 +19,14 @@ Better Questing Modern (BQM) is a Forge add-on for [Better Questing](https://git
 | GTNHLib | 0.11.58 | Required library |
 | Not Enough Items | 2.8.176-GTNH | Optional recipe and usage lookup |
 
-Place `BetterQuestingModern-1.0.1.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
+Place `BetterQuestingModern-1.0.2.jar` in the client's `mods` folder. For multiplayer editing, install the same BQM version on the server.
 
 ## Using the quest book
 
 - **Open the map** with the grave accent key or the usual Better Questing book. Disable `replaceBook` to keep the original book shortcut.
 - **Find a quest** with Ctrl+F. Search by title, description, chapter, item or objective. Use the arrows on a quest card to jump to prerequisites and dependent quests.
 - **Plan a route** by panning and zooming around the cursor. The map remembers your chapter, position and zoom for each world. Pin objectives to the HUD to track them while playing.
+- **Complete a checkbox task** by clicking the gray checkmark on the quest card. It turns green when complete. This action consumes no items.
 - **Check recipes** by hovering over an item and pressing R for recipes or U for uses with NEI installed.
 - **Claim rewards** by chapter or across all chapters. For choice rewards, select one item per group and wait for server confirmation before claiming.
 
@@ -51,7 +52,7 @@ The Gradle daemon uses JDK 25. The Minecraft client targets Java 8.
 .\gradlew.bat build
 ```
 
-The distributable file is `build/libs/BetterQuestingModern-1.0.1.jar`.
+The distributable file is `build/libs/BetterQuestingModern-1.0.2.jar`.
 
 ## License
 
